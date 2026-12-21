@@ -31,3 +31,8 @@ A responsive, dependency-free Hindi and English dictation practice app for paren
 - Mobile practice-first homepage: the word library appears before explanatory content and progress.
 - Compact mobile vocabulary cards, direct Practice navigation, shorter hero and bilingual helper copy.
 - New-user progress placeholder instead of four empty statistics cards. Saved progress is unchanged.
+
+## v0.4
+- First-visit Hindi/English spoken guide with five screens, sample-word audio and answer reveal, skip and replay via the help button.
+- Narration starts only after a user tap (browser audio restrictions), uses matching device voices, and stops on close or backgrounding.
+- Guide preference is stored separately from learning progress. No new backend or API cost.
