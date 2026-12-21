@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {useLearning} from "../lib/store";
 import {useSpeech} from "../lib/use-speech";
 import {samples} from "../lib/lessons";
+import {bundledAudio} from "../lib/bundled-audio";
 import {guideCopy,type GuideLanguage,type GuideStep} from "../lib/guide-copy";
 import {defaultData,DEMO_ID,GUIDE_KEY,makeSession,makeResult,recordResult,revisionLists,uid,type WordList,type Session,type Result,type Language,type Settings,type Mark} from "../lib/model";
 import type {PracticePage} from "../lib/seo";
@@ -131,7 +132,11 @@ export default function SunoApp({landing}:{landing?:PracticePage}){
       if(token!==playToken.current||!sessionRef.current||pageRef.current!=="practice")return;
       if(outcome==="cancelled")return;
       if(outcome==="error"){
-        assignSession({...sessionRef.current,auto:false});setStatus("Ready when you are.");setVoiceError("Audio could not play. Check that the device has a compatible language voice, then try again.");return;
+        assignSession({...sessionRef.current,auto:false});setStatus("Ready when you are.");setVoiceError(bundledAudio(current.list.words[current.index],current.list.lang)
+          ? "Audio could not play. Check your media volume and connection, then tap the speaker again."
+          : current.list.lang==="hi-IN"
+            ? "इस शब्द के लिए हिंदी आवाज़ चाहिए। डिवाइस की टेक्स्ट-टू-स्पीच सेटिंग में हिंदी आवाज़ जोड़ें, या हिंदी का तैयार पाठ आज़माएँ।"
+            : "This custom word needs an English device voice. Choose or install a voice in your device’s text-to-speech settings, or try a built-in lesson.");return;
       }
       setStatus("Write the word in your notebook.");
       if(sessionRef.current.auto){
