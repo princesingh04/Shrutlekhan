@@ -26,3 +26,8 @@ A responsive, dependency-free Hindi and English dictation practice app for paren
 - Refined design, six vocabulary packs, search and language filters.
 - Accuracy, daily streak, word-count preview, previous-word navigation and voice selection.
 - Audio timeout and background auto-play pause. Existing local storage remains compatible.
+
+## v0.3
+- Mobile practice-first homepage: the word library appears before explanatory content and progress.
+- Compact mobile vocabulary cards, direct Practice navigation, shorter hero and bilingual helper copy.
+- New-user progress placeholder instead of four empty statistics cards. Saved progress is unchanged.
