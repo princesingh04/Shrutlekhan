@@ -41,3 +41,8 @@ A responsive, dependency-free Hindi and English dictation practice app for paren
 - Rebranded to Suno Likho. Existing GitHub repository, deployment URL and local-storage keys are intentionally unchanged.
 - Interactive, highlighted walkthrough replicas of the real app: create a list, type words and save, listen to a sample, mark answers, and launch a real lesson.
 - Tutorial examples are isolated from actual word lists and progress. New tutorial version is shown once; replay is available via the help button. Hindi/English narration uses device speech and starts after a tap.
+
+## v0.6
+- Replaced onboarding replicas with a contextual, non-modal coach on actual app screens.
+- Real form, temporary one-word lesson, speaker, review, results and progress navigation. Demo lists and scores never reach persistent learning storage.
+- Hindi/English speech guidance, optional silent mode, exit at any time and replay via Help. Existing progress remains unchanged.

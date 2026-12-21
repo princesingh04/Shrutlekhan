@@ -1,57 +1,122 @@
 (() => {
 'use strict';
-const KEY='shrutlekhan.guide.v2', PREVIOUS_KEY='shrutlekhan.guide.v1', dialog=document.getElementById('welcome-guide'), content=document.getElementById('guide-content');
-if(!dialog||!content||typeof dialog.showModal!=='function')return;
-const supported='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window, engine=supported?window.speechSynthesis:null;
-const words={
-hi:{locale:'hi-IN',step:'चरण',skip:'अभी छोड़ें',next:'आगे',back:'पीछे',listen:'निर्देश सुनें',replay:'दोबारा सुनें',mute:'आवाज़ बंद करें',sound:'आवाज़ चालू करें',ready:'गाइड सुनने के लिए दबाएँ।',playing:'आवाज़ चल रही है…',error:'आवाज़ नहीं चल सकी। फ़ोन में हिंदी टेक्स्ट टू स्पीच सेटिंग जाँचें। आप निर्देश पढ़कर आगे बढ़ सकते हैं।',demo:'एक शब्द सुनकर देखें',reveal:'उत्तर देखें',hide:'उत्तर छिपाएँ',example:'कमल',demoTip:'शब्द सुनकर अपनी कॉपी में लिखें।',finish:'मुफ़्त अभ्यास शुरू करें',home:'मुख्य पृष्ठ पर जाएँ',steps:[
-['स्वागत है','सुनो लिखो में आपका स्वागत है!','एक कॉपी, पेंसिल और कुछ मिनट तैयार रखें। चार आसान चरणों में सीखें कि ऐप कैसे इस्तेमाल करें।','सुनो लिखो में आपका स्वागत है। यहाँ आप हिंदी या अंग्रेज़ी के शब्दों का अभ्यास कर सकते हैं। एक कॉपी और पेंसिल तैयार रखें। आइए सीखते हैं कि इस ऐप का इस्तेमाल कैसे करें।'],
-['अपने शब्द चुनें','पाठ चुनें या अपनी सूची बनाएँ','शब्द संग्रह से पाठ चुनें। स्कूल के शब्दों के लिए Create a word list दबाएँ, शब्द लिखें और सूची सेव करें।','सबसे पहले शब्द संग्रह से हिंदी या अंग्रेज़ी का पाठ चुनें। आप स्कूल के शब्दों की अपनी सूची भी बना सकते हैं। शब्द लिखें, सूची सेव करें और अभ्यास शुरू करें।'],
-['सुनें और लिखें','एक शब्द सुनकर अभ्यास करें','स्पीकर दबाएँ और शब्द कॉपी में लिखें। दोबारा सुनें, आवाज़ धीमी करें या ऑटो प्ले चुनें।','अब स्पीकर का बटन दबाएँ और शब्द ध्यान से सुनें। सुना हुआ शब्द अपनी कॉपी में लिखें। आप उसे दोबारा सुन सकते हैं या आवाज़ धीमी कर सकते हैं। नीचे दिया गया उदाहरण सुनकर देखें।'],
-['मिलकर जाँच करें','अपनी कॉपी के उत्तर जाँचें','अभ्यास के अंत में सही शब्दों से उत्तर मिलाएँ। माता-पिता या शिक्षक सही और कठिन शब्द चिह्नित कर सकते हैं।','अभ्यास पूरा होने के बाद कॉपी में लिखे शब्दों को सही उत्तरों से मिलाएँ। माता-पिता या शिक्षक हर शब्द को सही या दोबारा अभ्यास के लिए चुन सकते हैं। कठिन शब्द अगले अभ्यास के लिए सेव हो जाते हैं।'],
-['अब आप तैयार हैं','आइए पहला अभ्यास शुरू करें!','Progress में अपनी प्रगति देखें। कठिन शब्दों का फिर से अभ्यास करें। यह गाइड कभी भी दोबारा खोल सकते हैं।','अब आप अभ्यास के लिए तैयार हैं। अपनी प्रगति देखने के लिए प्रोग्रेस पर जाएँ। वहाँ सही उत्तर और कठिन शब्द देख सकते हैं। रोज़ थोड़ा अभ्यास करें। मुफ़्त अभ्यास शुरू करें बटन दबाकर पहला पाठ शुरू करें।']
-]},
-en:{locale:'en-IN',step:'Step',skip:'Skip guide',next:'Next',back:'Back',listen:'Listen to instructions',replay:'Replay audio',mute:'Mute audio',sound:'Turn audio on',ready:'Tap to hear the guide.',playing:'Playing audio…',error:'Audio is unavailable. Check your device text-to-speech settings, or continue reading.',demo:'Hear a sample word',reveal:'Show answer',hide:'Hide answer',example:'garden',demoTip:'Listen and write the word in your notebook.',finish:'Try a free lesson',home:'Go to home',steps:[
-['A little help to get started','Welcome to Suno Likho!','Parents, tutors and little learners: all you need is a notebook, a pencil and a few minutes. Learn how the app works in four simple steps.','Welcome to Suno Likho. You can practise Hindi or English spelling in just a few minutes. Keep a notebook and a pencil ready. Let me show you how to use the app.'],
-['Choose your words','Pick a lesson or create your own','Choose a Hindi or English lesson from the free library. For school homework, tap Create a word list, enter the words and save.','First, choose a Hindi or English lesson from the word library. You can also tap Create a word list, enter the words from school, and save the list. Then tap Start practice.'],
-['Listen and write','Try listening to a word','Tap the speaker and write what you hear in your notebook. Repeat, slow down, or use auto-play to give yourself time to write.','Now tap the speaker to hear a word. Write it in your notebook. You can listen again, slow down the voice, or turn on auto play. Try hearing the sample word below.'],
-['Review together','Check your notebook','After the lesson, compare your answers with the correct spellings. A parent or tutor can mark each word Correct or Retry.','After finishing the lesson, check the answers in your notebook. A parent or tutor can mark each word correct or retry. Difficult words are saved for the next practice session.'],
-['Ready to begin','Your first little win awaits!','See your accuracy and difficult words in Progress. Practise a little every day. You can reopen this guide whenever you need it.','You are ready to begin. Visit Progress to see your accuracy and the words you need to revise. A little practice every day makes a big difference. Tap Try a free lesson to begin.']
-]}};
-words.hi.steps=[["स्वागत है","सुनो लिखो में आपका स्वागत है!","कॉपी और पेंसिल तैयार रखें। हम आपको दिखाएँगे कि शब्दों का अभ्यास कैसे करें।","सुनो लिखो में आपका स्वागत है। एक कॉपी और पेंसिल तैयार रखें। आइए, हम मिलकर सीखते हैं कि इस ऐप का इस्तेमाल कैसे करें।"],["पहला कदम","नई शब्द सूची बनाएँ","नीचे ऐप का उदाहरण है। हरे रंग के बटन पर दबाएँ, जैसे आप मुख्य पृष्ठ पर करेंगे।","सबसे पहले, नई शब्द सूची बनाने के लिए हरे रंग के क्रिएट अ वर्ड लिस्ट बटन पर दबाएँ। आप पहले से बने पाठ भी चुन सकते हैं।"],["दूसरा कदम","स्कूल के शब्द लिखें","सूची का नाम लिखें, भाषा चुनें और हर शब्द अलग पंक्ति में लिखें। उदाहरण सेव करके देखें। यह केवल गाइड का अभ्यास है।","अब सूची का नाम लिखें, भाषा चुनें और स्कूल के हर शब्द को अलग पंक्ति में लिखें। फिर सेव वर्ड लिस्ट बटन दबाएँ। यह सिर्फ उदाहरण है, आपकी असली सूची में कुछ नहीं जुड़ेगा।"],["तीसरा कदम","शब्द सुनें और कॉपी में लिखें","हाइलाइट किए गए स्पीकर पर दबाकर उदाहरण सुनें। दोबारा सुनने या धीमी आवाज़ का विकल्प असली अभ्यास में भी मिलेगा।","अब स्पीकर के बटन पर दबाएँ और ध्यान से शब्द सुनें। उसे अपनी कॉपी में लिखें। आप दोबारा सुन सकते हैं या धीमी आवाज़ चुन सकते हैं। नीचे एक शब्द सुनकर देखें।"],["चौथा कदम","सही उत्तर की जाँच करें","कॉपी में लिखा शब्द सही उत्तर से मिलाएँ। Correct या Retry दबाकर देखें। कठिन शब्द फिर से अभ्यास के लिए सेव होते हैं।","अभ्यास के बाद कॉपी में लिखे शब्दों को सही उत्तरों से मिलाएँ। अगर सही लिखा है तो करेक्ट दबाएँ। अगर फिर अभ्यास करना है तो रीट्राई दबाएँ।"],["अब आप तैयार हैं","चलो, पहला पाठ शुरू करें!","Progress में अपनी प्रगति देखें। रोज़ थोड़ा अभ्यास करें। यह गाइड कभी भी सवाल वाले बटन से खोल सकते हैं।","अब आप तैयार हैं। प्रोग्रेस में आप अपनी प्रगति और कठिन शब्द देख सकते हैं। पहला पाठ शुरू करने के लिए मुफ़्त अभ्यास शुरू करें बटन दबाएँ।"]];
-words.en.steps=[["A little help to get started","Welcome to Suno Likho!","Have a notebook and pencil ready. We will show you how to practise spelling in four easy steps.","Welcome to Suno Likho. Keep a notebook and pencil ready. Let me show you how to practise Hindi or English spelling."],["Step one","Create a word list","This is a preview of the app. Tap the highlighted Create a word list button, just as you would on the home screen.","First, tap Create a word list on the home screen. You can also choose a ready made lesson from the word library. Try tapping the highlighted green button."],["Step two","Enter school spelling words","Give your list a name, select a language, and enter one word per line. Try saving the example. This is just a tutorial, not your real list.","Type a list name, choose a language and enter one school spelling word per line. Then tap Save word list. This is a practice example and will not change your real lists."],["Step three","Listen and write","Tap the highlighted speaker to hear a sample. Write it in a notebook. In a real lesson, you can repeat or slow down the voice.","Tap the speaker to hear a word. Write it in your notebook. You can repeat the word or use a slower voice. Try the highlighted speaker below."],["Step four","Review your answers","Compare your notebook with the correct word. Try marking it Correct or Retry. In real lessons, difficult words are saved for revision.","After writing, compare your answer with the correct spelling. Tap Correct if you got it right, or Retry if you need another practice. Difficult words will be saved for revision."],["Ready to begin","Your first little win awaits!","Visit Progress for your practice history and difficult words. You can reopen this guide anytime using the question mark.","You are ready to begin. Visit Progress to see your learning history. Tap Try a free lesson to start."]];
-let demoName='',demoWords='',demoMark='';
-let lang='hi',index=0,audioOn=false,active=false,token=0,watchdog=null,reveal=false,returnFocus=null,spoken=false;
-const t=()=>words[lang], current=()=>t().steps[index];
-function remembered(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
-function previousLanguage(){try{return JSON.parse(localStorage.getItem(PREVIOUS_KEY)||'null')?.lang;}catch{return null;}}
+const KEY='shrutlekhan.guide.v3', DEMO='suno-likho-tour-example';
+const coach=document.getElementById('tour-coach');
+if(!coach)return;
+const text={
+hi:{name:'हिंदी',label:'ऐप की गाइड',skip:'गाइड छोड़ें',audio:'निर्देश सुनें',mute:'आवाज़ बंद',quiet:'बिना आवाज़ शुरू करें',begin:'आवाज़ के साथ शुरू करें',fill:'उदाहरण भरें',done:'गाइड पूरी करें',noAudio:'आवाज़ उपलब्ध नहीं है। नीचे लिखे निर्देश पढ़ें।',hint:'सुनहरे घेरे वाले हिस्से पर दबाएँ।',welcome:['सुनो लिखो में स्वागत है!','इसी ऐप में एक छोटा अभ्यास करके सीखें। गाइड का उदाहरण आपकी असली सूची या प्रगति में सेव नहीं होगा।'],create:['नई सूची बनाएँ','नीचे Create a word list बटन पर दबाएँ।'],form:['एक शब्द लिखें','सूची का नाम और भाषा चुनें। Words में एक शब्द लिखें, या उदाहरण भरें। फिर Save word list दबाएँ। गाइड में सिर्फ पहला शब्द इस्तेमाल होगा।'],start:['अभ्यास शुरू करें','आपकी उदाहरण सूची तैयार है। हाइलाइट किए गए Start practice बटन पर दबाएँ।'],listen:['शब्द ध्यान से सुनें','स्पीकर दबाएँ। जो शब्द सुनें, उसे अपनी कॉपी में लिखें।'],next:['अब अपना उत्तर जाँचें','ज़रूरत हो तो शब्द दोबारा सुनें। लिखने के बाद Review answers दबाएँ।'],mark:['कॉपी से उत्तर मिलाएँ','सही शब्द देखें। सही लिखा है तो Correct दबाएँ, नहीं तो Retry दबाएँ।'],save:['परिणाम देखें','Save results दबाएँ। गाइड का स्कोर आपकी असली प्रगति में नहीं जुड़ेगा।'],result:['बहुत बढ़िया!','यह आपका उदाहरण परिणाम है। View progress दबाकर देखें कि असली अभ्यास की प्रगति कहाँ मिलती है।'],progress:['आपने सीख लिया!','यहाँ असली अभ्यास का स्कोर, स्ट्रीक और कठिन शब्द दिखेंगे। गाइड पूरी करें और अपना पाठ चुनें।']},
+en:{name:'English',label:'Interactive guide',skip:'Exit guide',audio:'Listen to guide',mute:'Mute',quiet:'Start without audio',begin:'Start with audio',fill:'Fill example',done:'Finish guide',noAudio:'Audio is unavailable. Read the instructions below instead.',hint:'Tap the control outlined in gold.',welcome:['Welcome to Suno Likho!','Learn by doing a short practice inside the real app. Your example list and score will not be saved to your learning history.'],create:['Create a word list','Tap the highlighted Create a word list button below.'],form:['Enter one word','Choose a list name and language. Type a word in the Words field or use Fill example, then tap Save word list. Only the first word is used in this guided practice.'],start:['Start your practice','Your example list is ready. Tap its highlighted Start practice button.'],listen:['Listen to the word','Tap the speaker and write the word you hear in your notebook.'],next:['Ready to check?','Replay if you need to hear the word again. Once you have written it, tap Review answers.'],mark:['Check your notebook','Compare your spelling with the answer. Tap Correct or Retry.'],save:['See your result','Tap Save results. This example score will not be added to your real learning history.'],result:['Well done!','This is your example result. Tap View progress to find out where real scores and revision words appear.'],progress:['You know the app now!','Real practice scores, streaks and difficult words will appear here. Finish the guide and choose your own lesson.']}
+};
+const steps=['create','form','start','listen','next','mark','save','result','progress'];
+let active=false,phase='welcome',lang='hi',audio=false,temp=null,token=0,watchdog=null,target=null;
+const copy=()=>text[lang];
+const pathNow=()=>location.hash.slice(1)||'home';
+function read(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
 function remember(){try{localStorage.setItem(KEY,JSON.stringify({seen:true,lang}));}catch{}}
-function status(s){const el=document.getElementById('guide-status');if(el)el.textContent=s;}
-function stop(){token++;clearTimeout(watchdog);watchdog=null;if(engine)engine.cancel();}
-function speak(text,slow=false){stop();if(!supported){status(t().error);return;}const mark=++token,locale=t().locale,voices=engine.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&v.localService)||voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(locale.slice(0,2)));if(voices.length&&!voice){status(t().error);return;}const u=new SpeechSynthesisUtterance(text);u.lang=locale;u.rate=slow?.65:.88;if(voice)u.voice=voice;const fail=()=>{if(mark!==token)return;stop();status(t().error);};u.onstart=()=>{if(mark===token)status(t().playing);};u.onend=()=>{if(mark===token){clearTimeout(watchdog);watchdog=null;status('');}};u.onerror=fail;watchdog=setTimeout(fail,45000);status(t().playing);try{engine.speak(u);}catch{fail();}}
-const speaker='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
-function previewEsc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function art(){
- const l=t(), hi=lang==='hi', note=hi?'ऐप का उदाहरण · केवल अभ्यास':'APP PREVIEW · JUST PRACTICE';
- const wrap=(inner)=>'<div class="guide-preview"><div class="guide-preview-caption"><span>● '+note+'</span><span>सुनो लिखो</span></div><div class="guide-preview-screen">'+inner+'</div></div>';
- if(index===0)return '<div class="guide-art" aria-hidden="true"><div class="guide-book"><b>अ</b><b>Aa</b><i></i><i></i></div><span class="guide-star">✦</span></div>';
- if(index===1)return wrap('<div class="preview-hero"><strong>Little words.<br><em>Big confidence.</em></strong><p>Hindi &amp; English dictation, made easy.</p><button type="button" class="btn primary spotlight" data-guide="preview-create">Create a word list +</button><span class="preview-pointer">↖ '+(hi?'यहाँ दबाएँ':'Tap here')+'</span></div><div class="preview-library"><b>Choose a lesson</b><span>हिंदी · English</span></div>');
- if(index===2){const placeholder=hi?'कमल\nकिताब\nसूरज':'apple\nschool\ngarden';return wrap('<h3>Create a word list</h3><label for="demo-name">List name</label><input id="demo-name" maxlength="70" value="'+previewEsc(demoName)+'" placeholder="'+(hi?'Friday Hindi test':'Friday spelling test')+'"><label for="demo-language">Dictation language</label><select id="demo-language"><option value="hi" '+(hi?'selected':'')+'>हिंदी · Hindi</option><option value="en" '+(!hi?'selected':'')+'>English</option></select><label for="demo-words">Words or short phrases</label><textarea class="spotlight" id="demo-words" maxlength="400" rows="3" placeholder="'+placeholder+'">'+previewEsc(demoWords)+'</textarea><span class="preview-hint">'+(hi?'हर शब्द अलग पंक्ति में लिखें':'Type one word on each line')+'</span><button type="button" class="btn primary" data-guide="preview-save">Save word list →</button><button type="button" class="guide-link preview-fill" data-guide="preview-fill">'+(hi?'उदाहरण भरें':'Fill example')+'</button>');}
- if(index===3)return wrap('<div class="preview-practice"><div class="preview-count">Word 1 / 10</div><div class="preview-progress"><i></i></div><button class="guide-speaker spotlight" type="button" data-guide="demo" aria-label="'+l.demo+'">'+speaker+'</button><b>'+(hi?'ध्यान से सुनें':'Listen carefully')+'</b><p>'+l.demoTip+'</p><div class="preview-two"><button class="btn primary" type="button" data-guide="demo">Listen to word</button><button type="button" class="btn secondary" data-guide="demo-slow">Slow voice</button></div><button type="button" class="guide-link" data-guide="reveal">'+(reveal?l.hide:l.reveal)+'</button>'+(reveal?'<strong class="guide-answer">'+l.example+'</strong>':'')+'</div>');
- if(index===4)return wrap('<h3>Check your answers</h3><div class="preview-review"><strong>1. '+l.example+'</strong><div class="preview-two"><button type="button" class="mark correct spotlight" data-guide="preview-mark" data-mark="correct" aria-pressed="'+(demoMark==='correct')+'">✓ Correct</button><button type="button" class="mark retry" data-guide="preview-mark" data-mark="retry" aria-pressed="'+(demoMark==='retry')+'">↻ Retry</button></div></div><p class="preview-hint">'+(demoMark?(hi?'बहुत बढ़िया! आपने उत्तर चिह्नित किया।':'Great! You marked an answer.'):(hi?'सही या दोबारा अभ्यास चुनें':'Choose Correct or Retry'))+'</p><button class="btn primary" type="button" data-guide="preview-save-result">Save results →</button>');
- return '<div class="guide-art" aria-hidden="true"><div class="guide-check">✓</div><span class="guide-star">✦</span></div>';
+function stopNarration(){token++;clearTimeout(watchdog);watchdog=null;if(synth)synth.cancel();}
+function announce(){
+ if(!audio||!active)return;
+ // A spoken instruction must never overlap the actual dictation.
+ stopAudio();stopNarration();
+ if(!speechSupported||!synth){notice(copy().noAudio);return;}
+ const l=lang==='hi'?'hi-IN':'en-IN',voices=synth.getVoices(),voice=voices.find(v=>v.lang.toLowerCase()===l.toLowerCase()&&v.localService)||voices.find(v=>v.lang.toLowerCase()===l.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(l.slice(0,2)));
+ if(voices.length&&!voice){notice(copy().noAudio);return;}
+ const u=new SpeechSynthesisUtterance(copy()[phase].join('. '));u.lang=l;u.rate=.87;if(voice)u.voice=voice;
+ const mark=++token;const failed=()=>{if(mark===token){stopNarration();notice(copy().noAudio);}};
+ u.onerror=failed;u.onend=()=>{if(mark===token){clearTimeout(watchdog);watchdog=null;}};
+ watchdog=setTimeout(failed,45000);try{synth.speak(u);}catch{failed();}
 }
-function render(){const l=t(),s=current(),last=index===l.steps.length-1;content.lang=l.locale;content.innerHTML='<div class="guide-top"><span class="guide-brand"><b>अ</b> Suno Likho</span><button type="button" data-guide="skip" class="guide-link">'+l.skip+'</button></div><div class="guide-languages" role="group" aria-label="Guide language"><button type="button" lang="hi" data-guide="language" data-lang="hi" aria-pressed="'+(lang==='hi')+'">हिंदी</button><button type="button" lang="en" data-guide="language" data-lang="en" aria-pressed="'+(lang==='en')+'">English</button></div><div class="guide-meta"><span>'+l.step+' '+(index+1)+' / '+l.steps.length+'</span><div class="guide-bars" aria-hidden="true">'+l.steps.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')+'</div></div>'+art()+'<div class="guide-copy"><div class="eyebrow">'+s[0]+'</div><h2 id="guide-title" tabindex="-1">'+s[1]+'</h2><p>'+s[2]+'</p></div><div class="guide-audio"><button type="button" class="btn secondary" data-guide="listen">'+speaker+(spoken?l.replay:l.listen)+'</button><button type="button" class="guide-link" data-guide="mute">'+(audioOn?l.mute:l.sound)+'</button></div><div class="guide-status" id="guide-status" role="status" aria-live="polite">'+(!supported?l.error:spoken?'':l.ready)+'</div><div class="guide-bottom"><button type="button" class="btn secondary" data-guide="'+(index?'back':'skip')+'">'+(index?l.back:l.skip)+'</button><button type="button" class="btn primary" data-guide="'+(last?'finish':'next')+'">'+(last?l.finish:l.next+' →')+'</button></div>'+(last?'<button type="button" data-guide="skip" class="guide-link guide-home">'+l.home+'</button>':'');}
-function focusTitle(){document.getElementById('guide-title')?.focus({preventScroll:true});}
-function open(){if(active)return;if(typeof stopAudio==='function')stopAudio();if(typeof session!=='undefined'&&session?.auto){session.auto=false;const b=document.querySelector('[data-action=auto]');if(b)b.textContent='▶ Auto-play';}lang=(remembered()?.lang||previousLanguage())==='en'?'en':'hi';demoName='';demoWords='';demoMark='';index=0;audioOn=false;spoken=false;reveal=false;active=true;returnFocus=document.activeElement;render();dialog.showModal();document.body.classList.add('guide-open');focusTitle();}
-function close(lesson=false){if(!active)return;active=false;stop();remember();dialog.close();document.body.classList.remove('guide-open');if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});if(lesson&&typeof start==='function')start(lang==='hi'?'sample-hi':'sample-en');}
-function change(delta){stop();index=Math.max(0,Math.min(t().steps.length-1,index+delta));reveal=false;spoken=audioOn;render();focusTitle();if(audioOn)speak(current()[3]);}
-content.addEventListener('click',e=>{const b=e.target.closest('[data-guide]');if(!b)return;const a=b.dataset.guide;if(a==='skip')close();else if(a==='finish')close(true);else if(a==='next')change(1);else if(a==='back')change(-1);else if(a==='language'){stop();lang=b.dataset.lang==='en'?'en':'hi';reveal=false;spoken=audioOn;render();content.querySelector('[data-lang="'+lang+'"]')?.focus({preventScroll:true});if(audioOn)speak(current()[3]);}else if(a==='listen'||a==='mute'){audioOn=a==='listen'||!audioOn;stop();spoken=audioOn;render();if(audioOn)speak(current()[3]);content.querySelector('[data-guide="'+a+'"]')?.focus({preventScroll:true});}else if(a==='preview-create'){change(1);}else if(a==='preview-fill'){demoName=lang==='hi'?'Friday Hindi test':'Friday spelling test';demoWords=lang==='hi'?'कमल\nकिताब\nसूरज':'apple\nschool\ngarden';render();content.querySelector('#demo-words')?.focus({preventScroll:true});}else if(a==='preview-save'){change(1);}else if(a==='preview-mark'){demoMark=b.dataset.mark;render();content.querySelector('[data-mark="'+demoMark+'"]')?.focus({preventScroll:true});}else if(a==='preview-save-result'){change(1);}else if(a==='demo'||a==='demo-slow'){speak(t().example,a==='demo-slow');}else if(a==='reveal'){stop();reveal=!reveal;render();content.querySelector('[data-guide=reveal]')?.focus({preventScroll:true});}});
-content.addEventListener('input',e=>{if(e.target.id==='demo-name')demoName=e.target.value;if(e.target.id==='demo-words')demoWords=e.target.value;});
-dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
-dialog.addEventListener('close',()=>{if(active){active=false;stop();remember();document.body.classList.remove('guide-open');}});
+function notice(s){const el=document.getElementById('tour-notice');if(el)el.textContent=s;}
+function selector(){
+ return {create:'.hero [data-action="new"]',form:'#list-words',start:'[data-action="start"][data-id="'+DEMO+'"]',listen:'.speaker',next:'.practice-controls [data-action="next"]',mark:'.review-row .actions',save:'[data-action="finish"]',result:'[data-action="history"]',progress:'.stats'}[phase]||null;
+}
+function clearHighlight(){if(target)target.classList.remove('tour-spotlight');target=null;document.querySelectorAll('.tour-secondary').forEach(el=>el.classList.remove('tour-secondary'));}
+function revealTarget(){
+ clearHighlight();const s=selector();target=s?document.querySelector(s):null;if(!target)return;
+ target.classList.add('tour-spotlight');
+ if(phase==='form')document.querySelector('#list-form button[type="submit"]')?.classList.add('tour-secondary');
+ if(phase==='mark')document.querySelectorAll('.review-row .mark').forEach(el=>el.classList.add('tour-secondary'));
+ const rect=target.getBoundingClientRect(),bar=coach.getBoundingClientRect(),top=Math.max(0,bar.bottom)+12,bottom=(window.visualViewport?.height||window.innerHeight)-18;
+ if(rect.top<top||rect.bottom>bottom){const delta=rect.top<top?rect.top-top:Math.min(rect.bottom-bottom,rect.top-top);window.scrollBy({top:delta,behavior:'instant'});}
+}
+function renderCoach(scroll=true){
+ if(!active)return;const c=copy(),[title,body]=c[phase],n=steps.indexOf(phase)+1;coach.hidden=false;coach.lang=lang==='hi'?'hi':'en';coach.innerHTML='<div class="tour-inner"><div class="tour-top"><span class="tour-label"><span class="tour-dot"></span>'+c.label+(n?' · '+n+'/'+steps.length:'')+'</span><button type="button" class="tour-link" data-tour="skip">'+c.skip+'</button></div><div class="tour-title">'+title+'</div><p>'+body+'</p><div class="tour-actions">'+(phase==='welcome'?'<div class="tour-language" role="group" aria-label="Guide language"><button type="button" lang="hi" data-tour="lang" data-lang="hi" aria-pressed="'+(lang==='hi')+'">हिंदी</button><button type="button" lang="en" data-tour="lang" data-lang="en" aria-pressed="'+(lang==='en')+'">English</button></div><button class="btn primary" type="button" data-tour="begin">'+c.begin+'</button><button class="btn secondary" type="button" data-tour="quiet">'+c.quiet+'</button>':'<button type="button" class="btn secondary" data-tour="audio">🔊 '+c.audio+'</button>'+(audio?'<button type="button" class="tour-link" data-tour="mute">'+c.mute+'</button>':'')+(phase==='form'?'<button class="btn primary" type="button" data-tour="fill">'+c.fill+'</button>':'')+(phase==='progress'?'<button class="btn primary" type="button" data-tour="done">'+c.done+'</button>':''))+'</div><span class="tour-notice" id="tour-notice" role="status" aria-live="polite"></span></div>';
+ document.documentElement.style.setProperty('--tour-height',coach.offsetHeight+'px');
+ if(scroll)revealTarget();else{clearHighlight();const s=selector();target=s?document.querySelector(s):null;target?.classList.add('tour-spotlight');}
+}
+function enter(p,narrate=true){phase=p;renderCoach();if(narrate&&audio)announce();}
+function clean({goHome=false}={}){
+ if(!active)return;const hadDemo=!!temp;active=false;stopAudio();stopNarration();remember();clearHighlight();coach.hidden=true;coach.innerHTML='';document.documentElement.style.removeProperty('--tour-height');temp=null;
+ if(session?.list?.id===DEMO)resetSession();if(result?.demo)result=null;
+ if(goHome&&(hadDemo||!['home','library'].includes(pathNow())))route('home');else if(hadDemo&&['home','library'].includes(pathNow()))home();
+}
+function open(){
+ if(active){coach.scrollIntoView({block:'start'});return;}
+ if(!['home','library'].includes(pathNow())&&!confirm(lang==='hi'?'गाइड शुरू करने के लिए मुख्य पृष्ठ पर जाएँ? अधूरा अभ्यास सेव नहीं होगा।':'Go to home to start the guide? Unsaved practice will be discarded.'))return;
+ const prev=read(KEY)||read('shrutlekhan.guide.v2')||read('shrutlekhan.guide.v1');lang=prev?.lang==='en'?'en':'hi';audio=false;temp=null;phase='welcome';active=true;
+ if(!['home','library'].includes(pathNow()))route('home');
+ renderCoach();window.scrollTo({top:0,behavior:'instant'});
+}
+function begin(withAudio){audio=withAudio;listFilter='all';listSearch='';phase='create';if(pathNow()!=='home'){route('home');}else{home();enter('create');}}
+function sync(path){
+ if(!active)return;
+ if(phase==='welcome'){if(!['home','library'].includes(path))clean();return;}
+ if(phase==='create'&&path==='new'){
+   const name=document.getElementById('list-name'),language=document.getElementById('list-lang');
+   if(name&&!name.value)name.value=lang==='hi'?'Guide · Hindi':'Guide · English';
+   if(language)language.value=lang==='hi'?'hi-IN':'en-IN';enter('form');return;
+ }
+ if(phase==='start'&&path==='home'){enter('start');return;}
+ if(phase==='start'&&path==='practice'){enter('listen');return;}
+ if(phase==='next'&&path==='review'){enter('mark');return;}
+ if(phase==='save'&&path==='result'){enter('result');return;}
+ if(phase==='result'&&path==='history'){enter('progress');return;}
+ const expected={create:'home',form:'new',listen:'practice',next:'practice',mark:'review',save:'review',progress:'history'}[phase];
+ if(path===expected){renderCoach();if(phase==='create'&&audio)announce();return;}
+ // Browser back/forward or unexpected navigation exits rather than trapping the user.
+ clean({goHome:!!temp&&['practice','review','result'].includes(path)});
+}
+function captureList(item){
+ if(!active||phase!=='form')return false;
+ temp={id:DEMO,name:(lang==='hi'?'गाइड का उदाहरण · ':'Guide example · ')+item.name,lang:item.lang,words:item.words.slice(0,1),sample:true,level:'Guide'};
+ listFilter='all';listSearch='';phase='start';return true;
+}
+function heard(){if(active&&phase==='listen'){enter('next',false);}}
+function marked(all){if(active&&all&&phase==='mark')enter('save');}
+function allowedClick(e){
+ if(!active||phase==='welcome'||coach.contains(e.target))return;
+ const control=e.target.closest('button,a,summary,input,textarea,select,label');
+ if(!control)return;
+ const a=control.dataset.action;
+ let allowed=false;
+ if(phase==='create')allowed=control.matches('.hero [data-action="new"]');
+ else if(phase==='form')allowed=!!control.closest('#list-form')&&!control.matches('a');
+ else if(phase==='start')allowed=a==='start'&&control.dataset.id===DEMO;
+ else if(phase==='listen')allowed=a==='speak'||a==='slow';
+ else if(phase==='next')allowed=['speak','slow','next'].includes(a);
+ else if(phase==='mark'||phase==='save')allowed=a==='mark'||(phase==='save'&&a==='finish');
+ else if(phase==='result')allowed=a==='history';
+ if(!allowed){e.preventDefault();e.stopImmediatePropagation();notice(copy().hint);revealTarget();return;}
+ if(a==='speak'||a==='slow'||a==='next')stopNarration();
+}
+coach.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tour]');if(!b||!active)return;const a=b.dataset.tour;
+ if(a==='lang'){lang=b.dataset.lang==='en'?'en':'hi';renderCoach(false);}
+ else if(a==='begin'||a==='quiet')begin(a==='begin');
+ else if(a==='skip')clean({goHome:phase!=='welcome'});
+ else if(a==='done')clean();
+ else if(a==='audio'){audio=true;renderCoach(false);announce();}
+ else if(a==='mute'){audio=false;stopNarration();renderCoach(false);}
+ else if(a==='fill'){
+   const name=document.getElementById('list-name'),words=document.getElementById('list-words'),language=document.getElementById('list-lang');
+   if(name&&words&&language){name.value=lang==='hi'?'My Hindi words':'My English words';language.value=lang==='hi'?'hi-IN':'en-IN';words.value=lang==='hi'?'कमल':'garden';words.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#list-form button[type="submit"]')?.focus({preventScroll:true});notice(lang==='hi'?'अब Save word list दबाएँ।':'Now tap Save word list.');}
+ }
+});
+document.addEventListener('click',allowedClick,true);
+document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();clean({goHome:phase!=='welcome'});}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){stopNarration();audio=false;renderCoach(false);}});
+window.addEventListener('pagehide',()=>{if(active)stopNarration();});
 document.querySelectorAll('[data-open-guide]').forEach(b=>b.addEventListener('click',open));
-window.addEventListener('pagehide',()=>{if(active)stop();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){stop();audioOn=false;spoken=false;render();}});
-if(!remembered()?.seen&&['','#home','#library'].includes(location.hash))open();
+window.SunoTour={getList:()=>active?temp:null,isDemo:id=>active&&id===DEMO,captureList,sync,heard,marked};
+if(!read(KEY)?.seen&&['home','library'].includes(pathNow()))open();
 })();
