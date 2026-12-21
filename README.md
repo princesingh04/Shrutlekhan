@@ -1,4 +1,4 @@
-# ShrutLekhan — web MVP
+# ShrutLekhan — web MVP v0.2
 
 A responsive, dependency-free Hindi and English dictation practice app for parents and tutors. Children listen to device-generated speech and write in a paper notebook; adults review and mark answers. No backend, account, analytics or paid APIs.
 
@@ -21,3 +21,8 @@ A responsive, dependency-free Hindi and English dictation practice app for paren
 - Speech depends on Web Speech API support and installed browser/device voices. Offline audio is not guaranteed; some voices require internet access. Test Hindi pronunciation on physical Android devices. The first word requires an explicit tap for browser audio permissions.
 - Data is stored per browser and not synchronised. No server, no sign-in, no paid features. This web MVP is intended for usability testing, not a production child-directed service. Before monetising or launching a native app, review child privacy requirements and applicable store policies. Do not enter sensitive personal information.
 - No speech recordings or handwriting photos are collected by the app.
+
+## v0.2
+- Refined design, six vocabulary packs, search and language filters.
+- Accuracy, daily streak, word-count preview, previous-word navigation and voice selection.
+- Audio timeout and background auto-play pause. Existing local storage remains compatible.
