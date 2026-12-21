@@ -1,4 +1,4 @@
-# ShrutLekhan — web MVP v0.2
+# Suno Likho (सुनो लिखो) — v0.5
 
 A responsive, dependency-free Hindi and English dictation practice app for parents and tutors. Children listen to device-generated speech and write in a paper notebook; adults review and mark answers. No backend, account, analytics or paid APIs.
 
@@ -36,3 +36,8 @@ A responsive, dependency-free Hindi and English dictation practice app for paren
 - First-visit Hindi/English spoken guide with five screens, sample-word audio and answer reveal, skip and replay via the help button.
 - Narration starts only after a user tap (browser audio restrictions), uses matching device voices, and stops on close or backgrounding.
 - Guide preference is stored separately from learning progress. No new backend or API cost.
+
+## v0.5
+- Rebranded to Suno Likho. Existing GitHub repository, deployment URL and local-storage keys are intentionally unchanged.
+- Interactive, highlighted walkthrough replicas of the real app: create a list, type words and save, listen to a sample, mark answers, and launch a real lesson.
+- Tutorial examples are isolated from actual word lists and progress. New tutorial version is shown once; replay is available via the help button. Hindi/English narration uses device speech and starts after a tap.
