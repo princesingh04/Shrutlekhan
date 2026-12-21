@@ -121,3 +121,48 @@ test("stars and stickers represent real completion, including a retry",async({pa
  await expect(page.locator(".sticker-card.earned")).toContainText("First steps");
  await expect(page.locator(".star-total")).toContainText("1");
 });
+
+test("bundled Hindi audio plays when the browser has no compatible voice",async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem("shrutlekhan.guide.v3",JSON.stringify({seen:true,lang:"hi"})));
+ await page.goto("/");
+ await page.evaluate(()=>{
+  Object.defineProperty(window.speechSynthesis,"getVoices",{value:()=>[]});
+  Object.defineProperty(window.speechSynthesis,"speak",{value:()=>{throw Error("No voices installed");}});
+ });
+ await page.getByRole("button",{name:/Hindi practice/}).click();
+ const first=page.waitForResponse(response=>response.url().endsWith("/audio/hi/word-01.mp3"));
+ await page.getByRole("button",{name:"Listen to word"}).click();
+ expect((await first).ok()).toBe(true);
+ await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.",{timeout:10000});
+ const second=page.waitForResponse(response=>response.url().endsWith("/audio/hi/word-02.mp3"));
+ await page.getByRole("button",{name:"Next word"}).click();
+ expect((await second).ok()).toBe(true);
+ await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.",{timeout:10000});
+ await page.getByRole("button",{name:"Slow voice"}).click();
+ await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.",{timeout:10000});
+});
+
+test("failed browser synthesis falls back to real English audio",async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem("shrutlekhan.guide.v3",JSON.stringify({seen:true,lang:"en"})));
+ await page.goto("/");
+ await page.evaluate(()=>{
+  window.speechSynthesis.speak=(u:SpeechSynthesisUtterance)=>queueMicrotask(()=>u.onerror?.(new Event("error") as SpeechSynthesisErrorEvent));
+ });
+ await page.getByRole("button",{name:/English practice/}).click();
+ const response=page.waitForResponse(r=>r.url().endsWith("/audio/en/word-01.mp3"));
+ await page.getByRole("button",{name:"Listen to word"}).click();
+ expect((await response).ok()).toBe(true);
+ await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.",{timeout:10000});
+});
+
+test("a missing device voice does not break the narrated guide",async({page})=>{
+ await page.goto("/");
+ await page.evaluate(()=>Object.defineProperty(window,"speechSynthesis",{configurable:true,value:undefined}));
+ const coach=page.locator("#tour-coach");
+ const response=page.waitForResponse(r=>r.url().endsWith("/audio/hi/guide-create.mp3"));
+ await coach.getByRole("button",{name:"आवाज़ के साथ शुरू करें"}).click();
+ expect((await response).ok()).toBe(true);
+ await expect(coach).toContainText("नई सूची बनाएँ");
+ await coach.getByRole("button",{name:"गाइड छोड़ें"}).click();
+ await expect(coach).toHaveCount(0);
+});

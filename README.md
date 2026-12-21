@@ -94,3 +94,9 @@ No legacy DOM-rendering scripts are used in the new application. The original ve
 ## v0.8 — child-first UI
 
 Mithu the parrot, language-first home screen, bright topic cards, simplified listening action, progress trail and celebratory result screen. Real completed sessions earn a practice star (derived from existing local history), with milestones at 1, 5 and 10 practices. The tutorial remains isolated from saved learning data. No new API, network dependency or data collection; the mascot is bundled locally. Animations respect reduced-motion preferences.
+
+## Reliable audio fallback
+
+Built-in Hindi and English lessons and the interactive guide ship with 80 locally hosted MP3 clips. The app prefers a compatible device voice, automatically falls back to the clip if the voice is unavailable or fails, and avoids sending custom lists to a new cloud service. Unrecognized custom words still need a compatible device text-to-speech voice. The fallback is synthetic, not a human voice recording.
+
+To regenerate the clips, install `espeak-ng@1.0.2` separately in a temporary directory, install FFmpeg, then run `node --experimental-strip-types scripts/generate-fallback-audio.mjs /path/to/node_modules/espeak-ng`. Only generated MP3s are distributed in the app; the synthesis engine is not a runtime dependency.
