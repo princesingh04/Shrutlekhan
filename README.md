@@ -1,48 +1,92 @@
-# Suno Likho (सुनो लिखो) — v0.5
+# Suno Likho (सुनो लिखो) — v0.7
 
-A responsive, dependency-free Hindi and English dictation practice app for parents and tutors. Children listen to device-generated speech and write in a paper notebook; adults review and mark answers. No backend, account, analytics or paid APIs.
+Free Hindi and English dictation practice for children, parents and tutors. Listen to a word, write it in a notebook, and review it together.
 
-## Deploy on Vercel
-1. Create an empty GitHub repository named `shrutlekhan` (private is fine).
-2. Put these files at the repository root.
-3. Import the repository in Vercel, select **Other** as the framework preset, keep the root directory as `.`, leave the build command empty and use `.` as output directory if prompted.
-4. Deploy. No environment variables or dependency installation are necessary.
+## Stack
+
+- Next.js App Router, React, TypeScript, Tailwind CSS (utilities plus the existing responsive design system)
+- Zustand for local learning state; Web Speech API in browsers
+- Capacitor 8 and the native Text-to-Speech plugin for Android
+- Static HTML export: Cloudflare Pages, Vercel or any static host. No backend, database, sign-in or paid audio API.
 
 ## Run locally
-`python -m http.server 8000` from this directory, then open http://localhost:8000.
 
-## Features
-- Original starter vocabulary lists; create/edit/delete custom lists (up to 100 words).
-- Hindi and English device text-to-speech, repeat, slow voice, configurable speed, auto-play and writing interval.
-- Notebook-based answer review, practice history, difficult-word revision.
-- Local storage, data reset and responsive layout.
+Requirements: Node.js 22 or newer, npm, Python 3 (only for the local static preview and browser tests).
 
-## Notes and limitations
-- Speech depends on Web Speech API support and installed browser/device voices. Offline audio is not guaranteed; some voices require internet access. Test Hindi pronunciation on physical Android devices. The first word requires an explicit tap for browser audio permissions.
-- Data is stored per browser and not synchronised. No server, no sign-in, no paid features. This web MVP is intended for usability testing, not a production child-directed service. Before monetising or launching a native app, review child privacy requirements and applicable store policies. Do not enter sensitive personal information.
-- No speech recordings or handwriting photos are collected by the app.
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
 
-## v0.2
-- Refined design, six vocabulary packs, search and language filters.
-- Accuracy, daily streak, word-count preview, previous-word navigation and voice selection.
-- Audio timeout and background auto-play pause. Existing local storage remains compatible.
+The development server is on http://localhost:3000; the static preview is on http://localhost:8000. The production build is in `out/`.
 
-## v0.3
-- Mobile practice-first homepage: the word library appears before explanatory content and progress.
-- Compact mobile vocabulary cards, direct Practice navigation, shorter hero and bilingual helper copy.
-- New-user progress placeholder instead of four empty statistics cards. Saved progress is unchanged.
+Browser tests (speech is mocked so results are deterministic; actual device voices require a physical-device test):
 
-## v0.4
-- First-visit Hindi/English spoken guide with five screens, sample-word audio and answer reveal, skip and replay via the help button.
-- Narration starts only after a user tap (browser audio restrictions), uses matching device voices, and stops on close or backgrounding.
-- Guide preference is stored separately from learning progress. No new backend or API cost.
+```sh
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
 
-## v0.5
-- Rebranded to Suno Likho. Existing GitHub repository, deployment URL and local-storage keys are intentionally unchanged.
-- Interactive, highlighted walkthrough replicas of the real app: create a list, type words and save, listen to a sample, mark answers, and launch a real lesson.
-- Tutorial examples are isolated from actual word lists and progress. New tutorial version is shown once; replay is available via the help button. Hindi/English narration uses device speech and starts after a tap.
+Set `CHROMIUM_PATH` if using an already installed Chromium executable.
 
-## v0.6
-- Replaced onboarding replicas with a contextual, non-modal coach on actual app screens.
-- Real form, temporary one-word lesson, speaker, review, results and progress navigation. Demo lists and scores never reach persistent learning storage.
-- Hindi/English speech guidance, optional silent mode, exit at any time and replay via Help. Existing progress remains unchanged.
+## Cloudflare Pages deployment
+
+1. In Cloudflare **Workers & Pages**, create a Pages project using **Connect to Git**. Connect the existing `princesingh04/Shrutlekhan` repository.
+2. Use the `nextjs-migration` branch for testing before moving the production branch to main. The original deployment remains available until you confirm the new build.
+3. Use these settings:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | Next.js (Static HTML Export), or None with the exact build settings below |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Root directory | repository root |
+| Node version | 22 or newer (`NODE_VERSION=22` if required) |
+
+4. Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin (e.g. `https://your-project.pages.dev` or your custom domain), without a path. Rebuild when changing it. Until set, canonical URLs point at the existing Vercel domain to avoid inadvertently declaring a second canonical site.
+5. Deploy. Confirm the root, `/hindi-dictation/`, `/english-dictation/`, `/sitemap.xml`, and `/robots.txt` load. Submit the sitemap in Google Search Console after choosing your production domain.
+
+The static export requires no Pages Functions, Workers adapter or server runtime.
+Existing Vercel project: if moving main to the new stack there too, change its old **Other** preset to **Next.js**, build with `npm run build`, and use `out` as the static export output if an override is needed.
+
+## Android development
+
+Install Android Studio, the Android SDK and supported JDK for Capacitor 8. Before creating a Play Store listing, confirm the application ID in `capacitor.config.ts` (currently a provisional `com.sunolikho.app`). The platform project is generated locally:
+
+```sh
+npm ci
+npm run build
+npm run android:add    # one time
+npm run android:sync   # after web changes
+npm run android:open
+```
+
+Run the app on an actual Android device and verify Hindi and English native speech, playback cancellation, voice selection, app backgrounding, Android back navigation, accessibility and local storage. Native device voices may need a language pack or an internet connection. A Play Store-ready signed AAB and store-policy review are separate steps; this repository does not include signing credentials.
+
+## SEO
+
+The home page and two language-specific practice pages are pre-rendered at build time, with unique titles/descriptions, canonical URLs and visible starter vocabulary. Sitemap and robots files are generated during the build. Class-specific and syllabus-specific original practice packs can be added later, without generating thin keyword-only pages.
+
+## Data and compatibility
+
+The existing `shrutlekhan.v1` browser storage key and data shape, and `shrutlekhan.guide.v3` guide preference are unchanged. Same-origin upgrades retain lists, history, difficult words and voice/timing settings. Old hash links are supported. The tutorial uses temporary React state: demo lists/results never enter persisted learning history.
+
+**A change of domain (for example, Vercel to pages.dev) or a native app install uses a different local-storage origin. Data cannot automatically follow across origins.** Keep the old site accessible during migration. Cross-device accounts or explicit user-controlled backup/import are future work.
+
+The application has no analytics, server-side collection or advertising. The browser/OS speech service can process the supplied words; audio support varies by platform. Avoid entering sensitive information. Before publicly distributing a child-directed app, conduct the required privacy and store-policy review.
+
+## Architecture
+
+- `app/`: static Next.js pages, layout, sitemap, robots and theme
+- `components/`: actual interactive app screens and bilingual in-app guide
+- `lib/model.ts`: typed vocabulary, session, score, revision and migration logic
+- `lib/store.ts`: Zustand persistence using legacy data format
+- `lib/use-speech.ts`: browser speech and lazy-loaded native TTS adapter
+- `tests/`: deterministic model and browser regression checks
+
+No legacy DOM-rendering scripts are used in the new application. The original version remains available in Git history.

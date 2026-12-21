@@ -1,0 +1,83 @@
+import {test,expect} from "@playwright/test";
+test.beforeEach(async ({page})=>{
+ await page.addInitScript(()=>{
+  const voices=[{name:"Hindi test voice",lang:"hi-IN",voiceURI:"hi",localService:true},{name:"English test voice",lang:"en-IN",voiceURI:"en",localService:true}];
+  class TestUtterance { text:string; lang=""; rate=1; voice:unknown; onend:((event:Event)=>void)|null=null; onerror:((event:Event)=>void)|null=null; constructor(text:string){this.text=text;} }
+  Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:TestUtterance});
+  let timer=0;
+  const calls:string[]=[];
+  Object.defineProperty(window,"__dictationCalls",{value:calls});
+  Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{
+   getVoices:()=>voices,cancel:()=>clearTimeout(timer),addEventListener:()=>{},removeEventListener:()=>{},
+   speak:(u:SpeechSynthesisUtterance)=>{calls.push(u.text);timer=window.setTimeout(()=>u.onend?.(new Event("end") as SpeechSynthesisEvent),60);}
+  }});
+ });
+});
+test("real onboarding uses the form and practice without persisting tutorial data",async({page})=>{
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("/");
+ const guide=page.locator("#tour-coach");
+ await expect(guide).toBeVisible();
+ await guide.getByRole("button",{name:"English",exact:true}).click();
+ await guide.getByRole("button",{name:"Start with audio"}).click();
+ await expect(guide).toContainText("Create a word list");
+ await page.getByRole("button",{name:"Create a word list +",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Create a word list",exact:true})).toBeVisible();
+ await guide.getByRole("button",{name:"Fill example"}).click();
+ await expect(page.locator("#list-words")).toHaveValue("garden");
+ await page.getByRole("button",{name:"Save word list"}).click();
+ await page.locator('[data-id="suno-likho-tour-example"]').click();
+ await expect(page.getByRole("heading",{name:/Guide example/})).toBeVisible();
+ await page.locator(".speaker").click();
+ await expect(guide).toContainText("Ready to check?");
+ await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.");
+ await page.getByRole("button",{name:"Review answers"}).click();
+ await expect(page.locator(".review-word")).toHaveText("garden");
+ await page.getByRole("button",{name:"Correct"}).click();
+ await page.getByRole("button",{name:"Save results"}).click();
+ await expect(page.locator(".result-score")).toHaveText("1/1");
+ await expect(page.locator(".practice")).toContainText("Tutorial complete");
+ await page.getByRole("button",{name:"View progress"}).click();
+ await expect(page.getByRole("heading",{name:"No practice yet"})).toBeVisible();
+ await guide.getByRole("button",{name:"Finish guide"}).click();
+ await expect(guide).toHaveCount(0);
+ const raw=await page.evaluate(()=>localStorage.getItem("shrutlekhan.v1"));expect(raw).toBeNull();
+ const spoken=await page.evaluate(()=> (window as unknown as {__dictationCalls:string[]}).__dictationCalls);expect(spoken).toContain("garden");
+ expect(errors).toEqual([]);
+});
+test("legacy saved lists survive migration and real scores persist",async({page})=>{
+ await page.addInitScript(()=>{
+  if(!localStorage.getItem("shrutlekhan.v1"))localStorage.setItem("shrutlekhan.v1",JSON.stringify({lists:[{id:"legacy",name:"My old list",lang:"en-IN",words:["apple","garden"]}],history:[],difficult:[],settings:{rate:.85,interval:8}}));
+  localStorage.setItem("shrutlekhan.guide.v3",JSON.stringify({seen:true,lang:"en"}));
+ });
+ await page.goto("/");await expect(page.getByRole("heading",{name:"My old list"})).toBeVisible();
+ await page.locator('[data-id="legacy"]').click();
+ await page.locator(".speaker").click();await expect(page.locator(".countdown")).toHaveText("Write the word in your notebook.");
+ await page.getByRole("button",{name:"Next word"}).click();
+ await page.getByRole("button",{name:"Review answers"}).click();
+ await page.getByRole("button",{name:"Correct"}).first().click();
+ await page.getByRole("button",{name:"Retry"}).nth(1).click();
+ await page.getByRole("button",{name:"Save results"}).click();
+ await expect(page.locator(".result-score")).toHaveText("1/2");
+ await page.reload();
+ await page.getByRole("link",{name:"Progress",exact:true}).click();
+ await expect(page.getByText("My old list",{exact:true})).toBeVisible();await expect(page.getByText("garden",{exact:true})).toBeVisible();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("shrutlekhan.v1")!));expect(saved.history).toHaveLength(1);expect(saved.difficult[0].word).toBe("garden");expect(saved.lists[0].id).toBe("legacy");
+});
+test("static HTML includes language-specific headings, words and canonical metadata",async({request})=>{
+ const response=await request.get("/hindi-dictation/");expect(response.ok()).toBe(true);const html=await response.text();
+ expect(html).toContain("Hindi dictation");expect(html).toContain("कमल");expect(html).toContain("मात्राओं का अभ्यास");expect(html).toContain('rel="canonical"');
+ const english=await (await request.get("/english-dictation/")).text();expect(english).toContain("English dictation for kids");expect(english).toContain("Tricky spellings");
+ expect((await (await request.get("/sitemap.xml")).text())).toContain("/hindi-dictation/");
+});
+test("mobile layout has no horizontal overflow and custom lists can be created and edited",async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem("shrutlekhan.guide.v3",JSON.stringify({seen:true,lang:"en"})));
+ await page.goto("/");await expect(page.getByRole("heading",{name:"Choose a lesson"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole("button",{name:"Create a word list +",exact:true}).click();
+ await page.getByLabel("List name").fill("Friday words");
+ await page.getByLabel("Words or short phrases").fill("कमल\nफूल");
+ await page.getByRole("button",{name:"Save word list"}).click();
+ const card=page.locator(".list-card").filter({hasText:"Friday words"});await expect(card).toBeVisible();
+ await card.getByRole("button",{name:"Edit"}).click();await page.getByLabel("List name").fill("Monday words");await page.getByRole("button",{name:"Save word list"}).click();await expect(page.getByRole("heading",{name:"Monday words"})).toBeVisible();
+});
