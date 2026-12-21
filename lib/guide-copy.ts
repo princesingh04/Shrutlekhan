@@ -13,11 +13,11 @@ export const guideCopy = {
     "hint": "सुनहरे घेरे वाले हिस्से पर दबाएँ।",
     "welcome": [
       "सुनो लिखो में स्वागत है!",
-      "इसी ऐप में एक छोटा अभ्यास करके सीखें। गाइड का उदाहरण आपकी असली सूची या प्रगति में सेव नहीं होगा।"
+      "मिठू के साथ एक छोटा अभ्यास करें! यह उदाहरण आपकी असली प्रगति में नहीं जुड़ेगा।"
     ],
     "create": [
       "नई सूची बनाएँ",
-      "नीचे Create a word list बटन पर दबाएँ।"
+      "बड़े यहाँ स्कूल के शब्द जोड़ सकते हैं। सुनहरे घेरे वाले Create a word list बटन पर दबाएँ।"
     ],
     "form": [
       "एक शब्द लिखें",
@@ -66,11 +66,11 @@ export const guideCopy = {
     "hint": "Tap the control outlined in gold.",
     "welcome": [
       "Welcome to Suno Likho!",
-      "Learn by doing a short practice inside the real app. Your example list and score will not be saved to your learning history."
+      "Meet Mithu! Try one example lesson. Your guide score will not be saved."
     ],
     "create": [
       "Create a word list",
-      "Tap the highlighted Create a word list button below."
+      "Grown-ups can add school words here. Tap the highlighted Create a word list button."
     ],
     "form": [
       "Enter one word",

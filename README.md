@@ -1,4 +1,4 @@
-# Suno Likho (सुनो लिखो) — v0.7
+# Suno Likho (सुनो लिखो) — v0.8
 
 Free Hindi and English dictation practice for children, parents and tutors. Listen to a word, write it in a notebook, and review it together.
 
@@ -90,3 +90,7 @@ The application has no analytics, server-side collection or advertising. The bro
 - `tests/`: deterministic model and browser regression checks
 
 No legacy DOM-rendering scripts are used in the new application. The original version remains available in Git history.
+
+## v0.8 — child-first UI
+
+Mithu the parrot, language-first home screen, bright topic cards, simplified listening action, progress trail and celebratory result screen. Real completed sessions earn a practice star (derived from existing local history), with milestones at 1, 5 and 10 practices. The tutorial remains isolated from saved learning data. No new API, network dependency or data collection; the mascot is bundled locally. Animations respect reduced-motion preferences.
